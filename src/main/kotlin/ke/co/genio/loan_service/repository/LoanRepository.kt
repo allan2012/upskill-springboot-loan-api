@@ -1,0 +1,8 @@
+package ke.co.genio.loan_service.repository
+
+import ke.co.genio.loan_service.entity.Loan
+import org.springframework.data.jpa.repository.JpaRepository
+
+interface LoanRepository : JpaRepository<Loan, Long> {
+    fun findByBorrowerId(borrowerId: Long): List<Loan>
+}
