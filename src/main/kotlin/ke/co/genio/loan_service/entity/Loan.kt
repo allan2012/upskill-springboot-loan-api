@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import jakarta.persistence.Version
 import java.math.BigDecimal
 
 @Entity
@@ -26,6 +27,9 @@ class Loan (
 
     @Enumerated(EnumType.STRING)
     var status: LoanStatus,
+
+    @Version  // Instructs JPA to use this field for optimistic locking
+    var version: Long = 0,
 )
 
 enum class LoanStatus {
