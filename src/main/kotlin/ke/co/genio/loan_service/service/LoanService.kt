@@ -8,6 +8,8 @@ import ke.co.genio.loan_service.exception.LoanNotFoundException
 import ke.co.genio.loan_service.mapper.toEntity
 import ke.co.genio.loan_service.mapper.toResponse
 import ke.co.genio.loan_service.repository.LoanRepository
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -46,6 +48,11 @@ class LoanService(private val loanRepository: LoanRepository) {
         loan.status = LoanStatus.REJECTED
         val updatedLoan = loanRepository.save(loan)
         return updatedLoan.toResponse()
+    }
+
+    fun listLoansByBorrower(borrowerId: Long, pageable: Pageable): Page<LoanResponse> {
+        val loans = loanRepository.findByBorrowerId(borrowerId, pageable)
+        return loans.map { it.toResponse() }
     }
 
 }

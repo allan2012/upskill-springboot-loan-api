@@ -43,6 +43,8 @@ class SecurityConfig {
                 // Read loans
                 auth.requestMatchers(HttpMethod.GET, "/v1/loans/**").hasAuthority("SCOPE_loans:read")
 
+                //auth.requestMatchers(HttpMethod.GET, "/v1/loans/borrower/**").hasAuthority("SCOPE_loans:read")
+
                 // Create loans
                 auth.requestMatchers(
                     HttpMethod.POST,
