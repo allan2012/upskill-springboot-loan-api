@@ -15,7 +15,9 @@ fun CreateLoanRequest.toEntity(): Loan {
         interestRate = interestRate,
         termInMonths = termInMonths,
         borrowerId = borrowerId,
-        status = LoanStatus.PENDING
+        status = LoanStatus.PENDING,
+        totalAmount = principalAmount.add(interestRate.multiply(principalAmount)),
+        dueDate = java.time.LocalDate.now().plusMonths(termInMonths.toLong())
     )
 }
 
@@ -26,6 +28,8 @@ fun Loan.toResponse(): LoanResponse {
         interestRate = interestRate,
         termInMonths = termInMonths,
         borrowerId = borrowerId,
-        status = status.name
+        status = status.name,
+        totalAmount = totalAmount,
+        dueDate = dueDate
     )
 }

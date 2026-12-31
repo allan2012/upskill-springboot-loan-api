@@ -10,6 +10,7 @@ import jakarta.persistence.Id
 import jakarta.persistence.Table
 import jakarta.persistence.Version
 import java.math.BigDecimal
+import java.time.LocalDate
 
 @Entity
 @Table(name = "loans")
@@ -25,11 +26,15 @@ class Loan (
     val termInMonths: Int,
     val borrowerId: Long,
 
+    val totalAmount: BigDecimal,
+
     @Enumerated(EnumType.STRING)
     var status: LoanStatus,
 
     @Version  // Instructs JPA to use this field for optimistic locking
     var version: Long = 0,
+
+    var dueDate: LocalDate
 )
 
 enum class LoanStatus {

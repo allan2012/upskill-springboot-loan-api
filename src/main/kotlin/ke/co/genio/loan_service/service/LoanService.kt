@@ -12,14 +12,38 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.math.BigDecimal
+import java.time.LocalDate
 
 @Service
 class LoanService(private val loanRepository: LoanRepository) {
 
     @Transactional
     fun createLoan(request: CreateLoanRequest): LoanResponse {
+        if (checkUnclosedLoans(request.borrowerId)) {
+            //@TODO: Add a custom exception for unclosed loans
+            throw InvalidLoanStateException(request.borrowerId, "There are unclosed loans", LoanStatus.PENDING.name)
+        }
         val savedLoan = loanRepository.save(request.toEntity())
+        savedLoan.dueDate = computeDueDate(savedLoan.termInMonths)
         return savedLoan.toResponse()
+    }
+
+    private fun checkUnclosedLoans(borrowerId: Long): Boolean {
+        val loans = loanRepository.findByBorrowerId(borrowerId)
+        return loans.any { it.status == LoanStatus.PENDING || it.status == LoanStatus.APPROVED }
+    }
+
+    private fun computeTotalAmount(principalAmount: BigDecimal, interestRate: BigDecimal, termInMonths: Int): BigDecimal {
+        val totalInterestAmount = interestRate.multiply(principalAmount)
+        val totalAmount = principalAmount.add(totalInterestAmount)
+        return totalAmount
+    }
+
+    private fun computeDueDate(termInMonths: Int): LocalDate {
+        val currentDate = java.time.LocalDate.now()
+        val dueDate = currentDate.plusMonths(termInMonths.toLong())
+        return dueDate
     }
 
     @Transactional(readOnly = true)
