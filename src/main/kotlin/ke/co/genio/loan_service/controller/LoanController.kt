@@ -10,10 +10,12 @@ import org.springframework.data.web.PageableDefault
 import org.springframework.data.web.PagedModel
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
@@ -37,13 +39,15 @@ class LoanController(
         return ResponseEntity.ok(loanResponse)
     }
 
-    @PostMapping("/{id}/approve")
+    @PutMapping("/{id}/approve")
+    @PreAuthorize("hasAuthority('SCOPE_loans:approve')")
     fun approveLoan(@PathVariable id: Long): ResponseEntity<LoanResponse> {
         val loanResponse = loanService.approveLoan(id)
         return ResponseEntity.ok(loanResponse)
     }
 
-    @PostMapping("/{id}/reject")
+    @PutMapping("/{id}/reject")
+    @PreAuthorize("hasAuthority('SCOPE_loans:approve')")
     fun rejectLoan(@PathVariable id: Long): ResponseEntity<LoanResponse> {
         val loanResponse = loanService.rejectLoan(id)
         return ResponseEntity.ok(loanResponse)

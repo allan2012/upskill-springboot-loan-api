@@ -23,7 +23,6 @@ class AuthService(private val userService: UserService, private val userScopeRep
     private val encoder = PasswordEncoderFactories.createDelegatingPasswordEncoder()
 
     private fun generateToken(userId: Long, secret: String, tokenType: String, scopes: String? = null): String {
-        //val secret = System.getenv("JWT_SECRET") ?: error("JWT_SECRET is missing")
         val secretBytes = Base64.getDecoder().decode(secret)
         val signer = MACSigner(secretBytes)
         val now = Instant.now()
@@ -36,7 +35,7 @@ class AuthService(private val userService: UserService, private val userScopeRep
 
 
         if(scopes != null) {
-            claims.claim("scopes", scopes)
+            claims.claim("scope", scopes)
         }
 
         val header = JWSHeader.Builder(JWSAlgorithm.HS256)
@@ -53,11 +52,9 @@ class AuthService(private val userService: UserService, private val userScopeRep
     private fun generateTokenForUser(user: User): String {
         val scopes = userScopeRepository.findAllByUserId(user.id!!)
 
-        var scopesString = ""
-
-        scopes.forEach {
-            scopesString += it.scope + " "
-        }
+        val scopesString = userScopeRepository
+            .findAllByUserId(requireNotNull(user.id))
+            .joinToString(" ") { it.scope }
 
         return generateToken(
             user.id!!,

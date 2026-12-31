@@ -48,24 +48,9 @@ class SecurityConfig {
                     "/v1/auth/refresh"
                 ).permitAll()
 
-                // Approve and reject loans
-                auth.requestMatchers(
-                    HttpMethod.POST,
-                    "/v1/loans/*/approve",
-                    "/v1/loans/*/reject"
-                ).hasAuthority("SCOPE_loans:approve")
+                auth.requestMatchers(HttpMethod.GET, "/v1/loans/**").hasAuthority("SCOPE_loans:read")
 
-                // Read loans
-                auth.requestMatchers(
-                    HttpMethod.GET,
-                    "/v1/loans/**"
-                ).hasAuthority("SCOPE_loans:read")
-
-                // Create loans
-                auth.requestMatchers(
-                    HttpMethod.POST,
-                    "/v1/loans"
-                ).hasAuthority("SCOPE_loans:write")
+                auth.requestMatchers(HttpMethod.POST, "/v1/loans").hasAuthority("SCOPE_loans:write")
 
                 // Deny all other loan operations
                 auth.requestMatchers("/v1/loans/**").denyAll()
