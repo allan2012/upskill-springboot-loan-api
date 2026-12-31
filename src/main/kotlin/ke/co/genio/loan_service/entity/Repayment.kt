@@ -12,9 +12,9 @@ class Repayment(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
 
-    val borrowerId: Int,
+    val borrowerId: Long,
 
-    val loanId: Int,
+    val loanId: Long,
 
     @Column(nullable = false, precision = 19, scale = 2)
     val amount: BigDecimal,

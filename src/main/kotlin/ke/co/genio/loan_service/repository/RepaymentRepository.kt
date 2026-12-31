@@ -5,5 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository
 
 interface RepaymentRepository: JpaRepository<Repayment, Long> {
 
-    fun findAllByBorrowerIdAndLoanId(borrowerId: Int, loanId: Int): List<Repayment>
+    fun findAllByBorrowerIdAndLoanId(borrowerId: Long, loanId: Long): List<Repayment>
 }

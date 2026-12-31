@@ -1,0 +1,3 @@
+ALTER TABLE repayments
+    MODIFY COLUMN borrower_id BIGINT NOT NULL,
+    MODIFY COLUMN loan_id BIGINT NOT NULL;

@@ -4,8 +4,8 @@ import java.math.BigDecimal
 
 data class RepaymentResponse (
     val id: Long,
-    val borrowerId: Int,
-    val loanId: Int,
+    val loanId: Long,
     val amount: BigDecimal,
-    val repaymentDate: String
+    val repaymentDate: String,
+    val borrowerId: Long
 )
