@@ -1,0 +1,9 @@
+package ke.co.genio.loan_service.repository
+
+import ke.co.genio.loan_service.entity.User
+import org.springframework.data.jpa.repository.JpaRepository
+
+interface UserRepository : JpaRepository<User, Long> {
+
+    fun findByEmail(email: String): User?
+}
