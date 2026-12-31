@@ -7,6 +7,7 @@ import ke.co.genio.loan_service.entity.LoanStatus
 import ke.co.genio.loan_service.entity.Repayment
 import ke.co.genio.loan_service.repository.LoanRepository
 import ke.co.genio.loan_service.repository.RepaymentRepository
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -14,40 +15,32 @@ import java.time.LocalDate
 @Service
 class RepaymentService(private val repaymentRepository: RepaymentRepository, private val loanRepository: LoanRepository) {
 
-    fun getRepaymentsByBorrowerIdAndLoanId(borrowerId: Int, loanId: Int): List<Repayment> {
-        return repaymentRepository.findAllByBorrowerIdAndLoanId(borrowerId as Long, loanId as Long)
-    }
-
-        @Transactional
+    @Transactional
     fun createRepayment(repayment: RepaymentRequest): RepaymentResponse {
 
-        val loan = loanRepository.findById(repayment.loanId.toLong())
-
-        if(loan.isEmpty) {
+        val loan = loanRepository.findByIdOrNull(repayment.loanId) ?:
             throw IllegalArgumentException("Loan with ID ${repayment.loanId} does not exist.")
+
+        if(loan.status != LoanStatus.APPROVED) {
+            throw IllegalArgumentException("Loan with ID ${repayment.loanId} is in Invalid state.")
         }
 
-        if(loan.get().status == LoanStatus.PAID) {
-            throw IllegalArgumentException("Loan with ID ${repayment.loanId} has already been paid.")
-        }
-
-        val totalRepaymentAmount = getTotalRepaymentAmount(loan.get().borrowerId as Long, repayment.loanId as Long)
-
-        if(totalRepaymentAmount.add(repayment.amount) > loan.get().totalAmount) {
+        if(loan.outstandingBalance.minus(repayment.amount) < BigDecimal.ZERO) {
             throw IllegalArgumentException("Repayment amount exceeds the total loan amount.")
         }
 
         var repayment = Repayment(
-            loanId = repayment.loanId as Long,
-            amount = repayment.amount as BigDecimal,
+            loanId = repayment.loanId,
+            amount = repayment.amount,
             channel = repayment.channel,
             transactionId = repayment.transactionId,
-            borrowerId = loan.get().borrowerId as Long
+            borrowerId = loan.borrowerId
         ).apply {
-            if(totalRepaymentAmount.add(repayment.amount) == loan.get().totalAmount) {
-                loan.get().status = LoanStatus.PAID
-                loanRepository.save(loan.get())
+            if(loan.outstandingBalance.add(repayment.amount).compareTo(loan.totalAmount) == 0) {
+                loan.status = LoanStatus.PAID
             }
+            loan.outstandingBalance = loan.outstandingBalance.minus(repayment.amount)
+            loanRepository.save(loan)
         }
 
         val savedRepayment = repaymentRepository.save(
@@ -56,15 +49,10 @@ class RepaymentService(private val repaymentRepository: RepaymentRepository, pri
 
         return RepaymentResponse(
             id = savedRepayment.id as Long,
-            borrowerId = loan.get().borrowerId as Long,
-            loanId = savedRepayment.loanId as Long,
-            amount = savedRepayment.amount as BigDecimal,
+            borrowerId = loan.borrowerId,
+            loanId = savedRepayment.loanId,
+            amount = savedRepayment.amount,
             repaymentDate = LocalDate.now().toString()
         )
-    }
-
-    private fun getTotalRepaymentAmount(borrowerId: Long, loanId: Long): BigDecimal {
-        val repayments = repaymentRepository.findAllByBorrowerIdAndLoanId(borrowerId as Long, loanId as Long)
-        return repayments.fold(BigDecimal.ZERO) { acc, repayment -> acc + repayment.amount }
     }
 }

@@ -33,7 +33,6 @@ class AuthService(private val userService: UserService, private val userScopeRep
             .issueTime(Date.from(now))
             .expirationTime(Date.from(now.plusSeconds(expiresInSeconds)))
 
-
         if(scopes != null) {
             claims.claim("scope", scopes)
         }
@@ -50,7 +49,6 @@ class AuthService(private val userService: UserService, private val userScopeRep
     }
 
     private fun generateTokenForUser(user: User): String {
-        val scopes = userScopeRepository.findAllByUserId(user.id!!)
 
         val scopesString = userScopeRepository
             .findAllByUserId(requireNotNull(user.id))

@@ -11,5 +11,6 @@ data class LoanResponse (
     val borrowerId: Long,
     val status: String,
     val totalAmount: BigDecimal,
+    val outstandingBalance: BigDecimal,
     val dueDate: LocalDate
 )

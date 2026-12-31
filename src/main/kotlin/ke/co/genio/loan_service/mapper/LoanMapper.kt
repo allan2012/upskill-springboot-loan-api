@@ -30,6 +30,7 @@ fun Loan.toResponse(): LoanResponse {
         borrowerId = borrowerId,
         status = status.name,
         totalAmount = totalAmount,
+        outstandingBalance = outstandingBalance,
         dueDate = dueDate
     )
 }

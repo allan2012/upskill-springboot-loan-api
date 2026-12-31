@@ -28,6 +28,8 @@ class Loan (
 
     val totalAmount: BigDecimal,
 
+    var outstandingBalance: BigDecimal = BigDecimal.ZERO,
+
     @Enumerated(EnumType.STRING)
     var status: LoanStatus,
 

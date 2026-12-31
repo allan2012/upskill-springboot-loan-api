@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Primary
 import org.springframework.http.HttpMethod
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator
@@ -21,6 +22,7 @@ import java.util.Base64
 import javax.crypto.spec.SecretKeySpec
 
 @Configuration
+@EnableMethodSecurity
 class SecurityConfig {
 
     @Bean
@@ -47,13 +49,6 @@ class SecurityConfig {
                     "/v1/auth/login",
                     "/v1/auth/refresh"
                 ).permitAll()
-
-                auth.requestMatchers(HttpMethod.GET, "/v1/loans/**").hasAuthority("SCOPE_loans:read")
-
-                auth.requestMatchers(HttpMethod.POST, "/v1/loans").hasAuthority("SCOPE_loans:write")
-
-                // Deny all other loan operations
-                auth.requestMatchers("/v1/loans/**").denyAll()
 
                 // Require authentication for remaining endpoints
                 auth.anyRequest().authenticated()
