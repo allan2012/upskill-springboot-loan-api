@@ -1,6 +1,7 @@
 package ke.co.genio.loan_service.service
 
 import ke.co.genio.loan_service.entity.User
+import ke.co.genio.loan_service.entity.UserStatus
 import ke.co.genio.loan_service.repository.UserRepository
 import org.springframework.stereotype.Service
 
@@ -12,7 +13,8 @@ class UserService (private val userRepository: UserRepository) {
         return userRepository.save(user)
     }
 
-    fun getUserByEmail(email: String): User? {
-        return userRepository.findByEmail(email)
+    fun getActiveUserByEmail(email: String): User? {
+        return userRepository.findByEmailAndStatus(email, UserStatus.ACTIVE.toString())
     }
+
 }

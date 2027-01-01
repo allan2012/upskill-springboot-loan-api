@@ -13,10 +13,11 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @RequestMapping("/v1/repayments")
+@PreAuthorize("denyAll()")
 class RepaymentController(private val repaymentService: RepaymentService) {
 
     @PostMapping
-    @PreAuthorize("hasAuthority('SCOPE_loans:read')")
+    @PreAuthorize("hasAuthority('SCOPE_repayments:write')")
     fun createLoanRepayment(@Valid @RequestBody repayment: RepaymentRequest): ResponseEntity<RepaymentResponse> {
         return ResponseEntity.ok(repaymentService.createRepayment(repayment))
     }

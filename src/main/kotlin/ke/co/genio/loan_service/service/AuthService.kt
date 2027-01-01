@@ -8,6 +8,7 @@ import com.nimbusds.jwt.JWTClaimsSet
 import com.nimbusds.jwt.SignedJWT
 import ke.co.genio.loan_service.dto.LoginResponse
 import ke.co.genio.loan_service.entity.User
+import ke.co.genio.loan_service.exception.InvalidCredentialsException
 import ke.co.genio.loan_service.repository.UserScopeRepository
 import org.springframework.security.crypto.factory.PasswordEncoderFactories
 import org.springframework.stereotype.Service
@@ -70,10 +71,11 @@ class AuthService(private val userService: UserService, private val userScopeRep
         )
     }
 
-    fun verifyCredentials(email: String, password: String): User? {
-        val user = userService.getUserByEmail(email) ?: throw IllegalArgumentException("User not found")
+    private fun verifyCredentials(email: String, password: String): User? {
+        val user = userService.getActiveUserByEmail(email)
+            ?: throw InvalidCredentialsException()
 
-        if(encoder.matches(password, user.passwordHash)) {
+        if (encoder.matches(password, user.passwordHash)) {
             return user
         }
 

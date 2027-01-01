@@ -40,9 +40,12 @@ class RandomTestRun {
         val scopes = listOf(
             "loans:read",
             "loans:write",
-            "loans:approve",
             "users:read",
-            "users:write"
+            "users:write",
+            "repayments:write",
+            "repayments:read",
+            "borrowers:write",
+            "borrowers:read"
         )
 
         scopes.forEach { scope ->

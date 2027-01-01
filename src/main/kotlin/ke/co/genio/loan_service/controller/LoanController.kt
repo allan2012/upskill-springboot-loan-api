@@ -23,37 +23,41 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @RequestMapping("/v1/loans")
+@PreAuthorize("denyAll()")
 class LoanController(
     private val loanService: LoanService
 ) {
 
     @PostMapping
+    @PreAuthorize("hasAuthority('SCOPE_loans:write')")
     fun createLoan(@Valid @RequestBody request: CreateLoanRequest): ResponseEntity<LoanResponse> {
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(loanService.createLoan(request))
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('SCOPE_loans:read')")
     fun getLoan(@PathVariable id: Long): ResponseEntity<LoanResponse> {
         val loanResponse = loanService.getLoan(id)
         return ResponseEntity.ok(loanResponse)
     }
 
     @PutMapping("/{id}/approve")
-    @PreAuthorize("hasAuthority('SCOPE_loans:approve')")
+    @PreAuthorize("hasAuthority('SCOPE_loans:write')")
     fun approveLoan(@PathVariable id: Long): ResponseEntity<LoanResponse> {
         val loanResponse = loanService.approveLoan(id)
         return ResponseEntity.ok(loanResponse)
     }
 
     @PutMapping("/{id}/reject")
-    @PreAuthorize("hasAuthority('SCOPE_loans:approve')")
+    @PreAuthorize("hasAuthority('SCOPE_loans:write')")
     fun rejectLoan(@PathVariable id: Long): ResponseEntity<LoanResponse> {
         val loanResponse = loanService.rejectLoan(id)
         return ResponseEntity.ok(loanResponse)
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('SCOPE_loans:read')")
     fun listLoansByBorrower(
         @RequestParam borrowerId: Long,
         @PageableDefault(size = 10, sort=["id"]) pageable: Pageable): ResponseEntity<Page<LoanResponse>> {

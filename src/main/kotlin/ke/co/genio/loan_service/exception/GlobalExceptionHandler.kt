@@ -21,12 +21,28 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
     @ExceptionHandler(LoanNotFoundException::class)
     fun handleLoanNotFoundException(ex: LoanNotFoundException): ResponseEntity<ErrorResponse> {
 
-        val response = ErrorResponse(
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErrorResponse(
             status = HttpStatus.NOT_FOUND.value(),
             message = ex.message
-        )
+        ))
+    }
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response)
+    @ExceptionHandler(InvalidCredentialsException::class)
+    fun handleInvalidCredentialsException(ex: InvalidCredentialsException): ResponseEntity<ErrorResponse> {
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ErrorResponse(
+            status = HttpStatus.UNAUTHORIZED.value(),
+            message = ex.message
+        ))
+    }
+
+    @ExceptionHandler(RepaymentExceedsOutstandingBalanceException::class)
+    fun handleRepaymentExceedsOutstandingBalanceException(ex: RepaymentExceedsOutstandingBalanceException): ResponseEntity<ErrorResponse> {
+
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(ErrorResponse(
+            status = HttpStatus.UNPROCESSABLE_CONTENT.value(),
+            message = ex.message
+        ))
     }
 
     /**
@@ -63,14 +79,10 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
     @ExceptionHandler(Exception::class)
     fun handleGenericException(ex: Exception): ResponseEntity<ErrorResponse> {
 
-        log.error("An unexpected error occurred", ex)
-
-        val response = ErrorResponse(
+        return ResponseEntity.internalServerError().body(ErrorResponse(
             status = HttpStatus.INTERNAL_SERVER_ERROR.value(),
             message = "An unexpected error occurred"
-        )
-
-        return ResponseEntity.internalServerError().body(response)
+        ))
     }
 
     @ExceptionHandler(InvalidLoanStateException::class)

@@ -1,0 +1,1 @@
+ALTER TABLE repayments ADD UNIQUE KEY uq_repayment_channel_transaction (channel,transaction_id);
