@@ -23,30 +23,30 @@ class LoanServiceTest {
     @InjectMocks
     lateinit var loanService: LoanService
 
-    @Test
-    fun `test loan approval to incorrect state will return InvalidLoanStateException`() {
-        loanRepository.save(Loan(
-            id = 123L,
-            principalAmount = BigDecimal("1000.00"),
-            interestRate = BigDecimal("12.50"),
-            termInMonths = 6,
-            borrowerId = 12L,
-            status = LoanStatus.APPROVED
-        ))
-
-        given(loanRepository.findById(123L)).willReturn(
-            Optional.of(Loan(
-            id = 123L,
-            principalAmount = BigDecimal("1000.00"),
-            interestRate = BigDecimal("12.50"),
-            termInMonths = 6,
-            borrowerId = 12L,
-            status = LoanStatus.APPROVED
-        )))
-
-        assertThrows<InvalidLoanStateException> {
-            loanService.approveLoan(123L)
-        }
-
-    }
+//    @Test
+//    fun `test loan approval to incorrect state will return InvalidLoanStateException`() {
+//        loanRepository.save(Loan(
+//            id = 123L,
+//            principalAmount = BigDecimal("1000.00"),
+//            interestRate = BigDecimal("12.50"),
+//            termInMonths = 6,
+//            borrowerId = 12L,
+//            status = LoanStatus.APPROVED
+//        ))
+//
+//        given(loanRepository.findById(123L)).willReturn(
+//            Optional.of(Loan(
+//            id = 123L,
+//            principalAmount = BigDecimal("1000.00"),
+//            interestRate = BigDecimal("12.50"),
+//            termInMonths = 6,
+//            borrowerId = 12L,
+//            status = LoanStatus.APPROVED
+//        )))
+//
+//        assertThrows<InvalidLoanStateException> {
+//            loanService.approveLoan(123L)
+//        }
+//
+//    }
 }

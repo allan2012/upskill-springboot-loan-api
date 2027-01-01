@@ -82,6 +82,32 @@ class AuthService(private val userService: UserService, private val userScopeRep
         return null
     }
 
+    fun refreshToken(refreshToken: String): LoginResponse? {
+        // Verify the refresh token and extract the user ID
+        val userId = try {
+            val jwt = SignedJWT.parse(refreshToken)
+            val claims = jwt.jwtClaimsSet
+            val tokenType = claims.getStringClaim("token_type")
+            if (tokenType != "refresh") {
+                throw InvalidCredentialsException()
+            }
+            claims.subject.toLong()
+        } catch (e: Exception) {
+            throw InvalidCredentialsException()
+        }
+
+        val user = userService.getActiveUserByEmail(userId.toString()) ?: throw InvalidCredentialsException()
+
+        val accessToken = generateTokenForUser(user)
+        val newRefreshToken = generateRefreshTokenForUser(user)
+
+        return LoginResponse(
+            accessToken = accessToken,
+            refreshToken = newRefreshToken,
+            expiresIn = expiresInSeconds
+        )
+    }
+
     fun loginUser(email: String, password: String): LoginResponse? {
         return verifyCredentials(email, password)?.let {
             val accessToken = generateTokenForUser(it)

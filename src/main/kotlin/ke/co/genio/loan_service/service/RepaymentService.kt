@@ -7,6 +7,7 @@ import ke.co.genio.loan_service.entity.Loan
 import ke.co.genio.loan_service.entity.LoanStatus
 import ke.co.genio.loan_service.entity.Repayment
 import ke.co.genio.loan_service.exception.InvalidLoanStateException
+import ke.co.genio.loan_service.exception.LoanNotFoundException
 import ke.co.genio.loan_service.exception.RepaymentExceedsOutstandingBalanceException
 import ke.co.genio.loan_service.repository.LoanRepository
 import ke.co.genio.loan_service.repository.RepaymentRepository
@@ -21,8 +22,7 @@ class RepaymentService(private val repaymentRepository: RepaymentRepository, pri
     @Transactional
     fun createRepayment(repayment: RepaymentRequest): RepaymentResponse {
 
-        val loan = loanRepository.findByIdOrNull(repayment.loanId) ?:
-            throw IllegalArgumentException("Loan with ID ${repayment.loanId} does not exist.")
+        val loan = loanRepository.findByIdOrNull(repayment.loanId) ?: throw LoanNotFoundException(repayment.loanId)
 
         validateRepayment(loan, repayment);
 

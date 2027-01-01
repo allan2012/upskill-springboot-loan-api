@@ -14,7 +14,7 @@ class UserService (private val userRepository: UserRepository) {
     }
 
     fun getActiveUserByEmail(email: String): User? {
-        return userRepository.findByEmailAndStatus(email, UserStatus.ACTIVE.toString())
+        return userRepository.findByEmailAndStatus(email, UserStatus.ACTIVE)
     }
 
 }

@@ -16,4 +16,9 @@ class AuthController(private val authService: AuthService) {
     fun loginUser(@RequestBody credentials: LoginRequest): LoginResponse? {
         return authService.loginUser(credentials.email, credentials.password)
     }
+
+    @PostMapping("/refresh-token")
+    fun refreshToken(@RequestBody refreshToken: String): LoginResponse? {
+        return authService.refreshToken(refreshToken)
+    }
 }
