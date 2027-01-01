@@ -41,7 +41,7 @@ class LoanRepositoryTest {
 //
 //        assertNotNull(savedLoan.id)
 //
-//        val borrowedLoan = loanRepository.findByBorrowerId(16765L);
+//        val borrowedLoan = loanRepository.findByBorrowerId(16765L)
 //        assertEquals(1, borrowedLoan.size)
 //        assertEquals(0, loan.principalAmount.compareTo(borrowedLoan[0].principalAmount))
 //    }

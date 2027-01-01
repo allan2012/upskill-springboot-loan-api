@@ -87,11 +87,10 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
 
     @ExceptionHandler(InvalidLoanStateException::class)
     fun handleInvalidLoanStateException(ex: InvalidLoanStateException): ResponseEntity<ErrorResponse> {
-        val response = ErrorResponse(
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ErrorResponse(
             status = HttpStatus.CONFLICT.value(),
             message = ex.message
-        )
-
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(response)
+        ))
     }
 }

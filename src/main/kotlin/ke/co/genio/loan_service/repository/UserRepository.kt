@@ -9,4 +9,6 @@ interface UserRepository : JpaRepository<User, Long> {
     fun findByEmail(email: String): User?
 
     fun findByEmailAndStatus(email: String, status: UserStatus): User?
+
+    fun findByIdAndStatus(id: Long, status: UserStatus): User?
 }

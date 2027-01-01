@@ -11,13 +11,18 @@ import ke.co.genio.loan_service.entity.User
 import ke.co.genio.loan_service.exception.InvalidCredentialsException
 import ke.co.genio.loan_service.repository.UserScopeRepository
 import org.springframework.security.crypto.factory.PasswordEncoderFactories
+import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.stereotype.Service
 import java.time.Instant
 import java.util.Base64
 import java.util.Date
 
 @Service
-class AuthService(private val userService: UserService, private val userScopeRepository: UserScopeRepository) {
+class AuthService(
+    private val userService: UserService,
+    private val userScopeRepository: UserScopeRepository,
+    private val refreshJwtDecoder: JwtDecoder
+) {
 
     private val expiresInSeconds: Long = 3600
 
@@ -75,28 +80,24 @@ class AuthService(private val userService: UserService, private val userScopeRep
         val user = userService.getActiveUserByEmail(email)
             ?: throw InvalidCredentialsException()
 
-        if (encoder.matches(password, user.passwordHash)) {
-            return user
+        if (!encoder.matches(password, user.passwordHash)) {
+            throw InvalidCredentialsException()
         }
 
-        return null
+        return user
     }
 
     fun refreshToken(refreshToken: String): LoginResponse? {
-        // Verify the refresh token and extract the user ID
-        val userId = try {
-            val jwt = SignedJWT.parse(refreshToken)
-            val claims = jwt.jwtClaimsSet
-            val tokenType = claims.getStringClaim("token_type")
-            if (tokenType != "refresh") {
-                throw InvalidCredentialsException()
-            }
-            claims.subject.toLong()
+
+        val jwt = try {
+            refreshJwtDecoder.decode(refreshToken)
         } catch (e: Exception) {
             throw InvalidCredentialsException()
         }
 
-        val user = userService.getActiveUserByEmail(userId.toString()) ?: throw InvalidCredentialsException()
+        val userId = jwt.subject?.toLongOrNull() ?: throw InvalidCredentialsException()
+
+        val user = userService.getActiveUserById(userId) ?: throw InvalidCredentialsException()
 
         val accessToken = generateTokenForUser(user)
         val newRefreshToken = generateRefreshTokenForUser(user)

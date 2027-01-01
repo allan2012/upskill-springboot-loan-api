@@ -20,23 +20,23 @@ import java.time.LocalDate
 class RepaymentService(private val repaymentRepository: RepaymentRepository, private val loanRepository: LoanRepository) {
 
     @Transactional
-    fun createRepayment(repayment: RepaymentRequest): RepaymentResponse {
+    fun createRepayment(request: RepaymentRequest): RepaymentResponse {
 
-        val loan = loanRepository.findByIdOrNull(repayment.loanId) ?: throw LoanNotFoundException(repayment.loanId)
+        val loan = loanRepository.findByIdOrNull(request.loanId) ?: throw LoanNotFoundException(request.loanId)
 
-        validateRepayment(loan, repayment);
+        validateRepayment(loan, request)
 
-        var repayment = Repayment(
-            loanId = repayment.loanId,
-            amount = repayment.amount,
-            channel = repayment.channel,
-            transactionId = repayment.transactionId,
+        val repayment = Repayment(
+            loanId = request.loanId,
+            amount = request.amount,
+            channel = request.channel,
+            transactionId = request.transactionId,
             borrowerId = loan.borrowerId
         ).apply {
-            if(loan.outstandingBalance.minus(repayment.amount).compareTo(loan.totalAmount) == 0) { //@@todo check this logic
+            if(loan.outstandingBalance.minus(request.amount).compareTo(BigDecimal.ZERO) == 0) {
                 loan.status = LoanStatus.PAID
             }
-            loan.outstandingBalance = loan.outstandingBalance.minus(repayment.amount)
+            loan.outstandingBalance = loan.outstandingBalance.minus(request.amount)
             loanRepository.save(loan)
         }
 
@@ -45,7 +45,7 @@ class RepaymentService(private val repaymentRepository: RepaymentRepository, pri
         )
 
         return RepaymentResponse(
-            id = savedRepayment.id as Long,
+            id = requireNotNull(savedRepayment.id),
             borrowerId = loan.borrowerId,
             loanId = savedRepayment.loanId,
             amount = savedRepayment.amount,
@@ -53,13 +53,13 @@ class RepaymentService(private val repaymentRepository: RepaymentRepository, pri
         )
     }
 
-    private fun validateRepayment(loan: Loan, repayment: RepaymentRequest) {
+    private fun validateRepayment(loan: Loan, request: RepaymentRequest) {
         if(loan.status != LoanStatus.APPROVED) {
-            throw InvalidLoanStateException(repayment.loanId, loan.status.name, "REPAYMENT")
+            throw InvalidLoanStateException(request.loanId, loan.status.name, "REPAYMENT")
         }
 
-        if(loan.outstandingBalance.minus(repayment.amount) < BigDecimal.ZERO) {
-            throw RepaymentExceedsOutstandingBalanceException(repayment.amount, loan.outstandingBalance)
+        if(loan.outstandingBalance.minus(request.amount) < BigDecimal.ZERO) {
+            throw RepaymentExceedsOutstandingBalanceException(request.amount, loan.outstandingBalance)
         }
     }
 }
