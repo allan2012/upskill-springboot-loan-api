@@ -10,6 +10,7 @@ import ke.co.genio.loan_service.dto.LoginResponse
 import ke.co.genio.loan_service.entity.User
 import ke.co.genio.loan_service.exception.InvalidCredentialsException
 import ke.co.genio.loan_service.repository.UserScopeRepository
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.security.crypto.factory.PasswordEncoderFactories
 import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.stereotype.Service
@@ -76,7 +77,7 @@ class AuthService(
         )
     }
 
-    private fun verifyCredentials(email: String, password: String): User? {
+    private fun verifyCredentials(email: String, password: String): User {
         val user = userService.getActiveUserByEmail(email)
             ?: throw InvalidCredentialsException()
 
@@ -87,6 +88,7 @@ class AuthService(
         return user
     }
 
+    @Qualifier("refreshJwtDecoder")
     fun refreshToken(refreshToken: String): LoginResponse? {
 
         val jwt = try {
@@ -110,14 +112,13 @@ class AuthService(
     }
 
     fun loginUser(email: String, password: String): LoginResponse? {
-        return verifyCredentials(email, password)?.let {
-            val accessToken = generateTokenForUser(it)
-            val refreshToken = generateRefreshTokenForUser(it)
-            LoginResponse(
-                accessToken = accessToken,
-                refreshToken = refreshToken,
+        val user = verifyCredentials(email, password)
+        val accessToken = generateTokenForUser(user)
+        val refreshToken = generateRefreshTokenForUser(user)
+        return LoginResponse(
+            accessToken = accessToken,
+            refreshToken = refreshToken,
                 expiresIn = expiresInSeconds
             )
         }
-    }
 }
