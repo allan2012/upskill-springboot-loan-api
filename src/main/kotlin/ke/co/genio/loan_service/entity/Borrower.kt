@@ -9,8 +9,6 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.LocalDate
-import java.util.Date
-import kotlin.experimental.ExperimentalNativeApi
 
 
 @Entity
@@ -19,16 +17,16 @@ class Borrower (
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
-    val firstName: String,
-    val lastName: String,
-    val surname: String,
-    val email: String,
-    val phoneNumber: String,
-    val address: String,
-    val idNumber: String,
-    val dateOfBirth: LocalDate,
+    var firstName: String,
+    var lastName: String,
+    var surname: String,
+    var email: String,
+    var phoneNumber: String,
+    var address: String,
+    var idNumber: String,
+    var dateOfBirth: LocalDate,
     val createdAt: LocalDate = LocalDate.now(),
-    val updatedAt: LocalDate = LocalDate.now(),
+    var updatedAt: LocalDate = LocalDate.now(),
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

@@ -1,0 +1,4 @@
+ALTER TABLE borrowers
+    MODIFY date_of_birth DATE NOT NULL,
+    MODIFY created_at    DATE NOT NULL DEFAULT (CURRENT_DATE),
+    MODIFY updated_at    DATE NOT NULL DEFAULT (CURRENT_DATE);

@@ -68,18 +68,18 @@ class BorrowerService(private val borrowerRepository: BorrowerRepository) {
     fun updateBorrower(borrowerId: Long, request: UpdateBorrowerRequest): BorrowerResponse {
         val borrower = borrowerRepository.findByIdOrNull(borrowerId) ?: throw BorrowerNotFoundException(borrowerId)
 
-        val updatedBorrower = Borrower(
-            firstName = request.firstName,
-            lastName = request.lastName,
-            surname = request.surname,
-            email = request.email,
-            phoneNumber = request.phoneNumber,
-            address = request.address,
-            idNumber = request.idNumber,
+        borrower.apply {
+            firstName = request.firstName
+            lastName = request.lastName
+            surname = request.surname
+            email = request.email
+            phoneNumber = request.phoneNumber
+            address = request.address
+            idNumber = request.idNumber
             dateOfBirth = request.dateOfBirth
-        )
+        }
 
-        val savedBorrower = borrowerRepository.save(updatedBorrower)
+        val savedBorrower = borrowerRepository.save(borrower)
 
         return BorrowerResponse(
             id = requireNotNull(savedBorrower.id),
@@ -99,5 +99,9 @@ class BorrowerService(private val borrowerRepository: BorrowerRepository) {
 
     fun checkBorrowerExists(borrowerId: Long): Boolean {
         return borrowerRepository.existsById(borrowerId)
+    }
+
+    fun getBorrowerEntityById(borrowerId: Long): Borrower {
+        return borrowerRepository.findByIdOrNull(borrowerId) ?: throw BorrowerNotFoundException(borrowerId)
     }
 }

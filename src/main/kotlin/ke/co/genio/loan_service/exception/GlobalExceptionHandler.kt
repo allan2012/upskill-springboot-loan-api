@@ -124,4 +124,15 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
                 )
             )
     }
+
+    @ExceptionHandler(BorrowerNotFoundException::class)
+    fun handleBorrowerNotFoundException(ex: BorrowerNotFoundException): ResponseEntity<ErrorResponse> {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(
+                ErrorResponse(
+                    status = HttpStatus.NOT_FOUND.value(),
+                    message = ex.message
+                )
+            )
+    }
 }

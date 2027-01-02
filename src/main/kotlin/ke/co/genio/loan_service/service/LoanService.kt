@@ -14,7 +14,10 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
-class LoanService(private val loanRepository: LoanRepository, private val borrowerService: BorrowerService) {
+class LoanService(
+    private val loanRepository: LoanRepository,
+    private val borrowerService: BorrowerService,
+    private val notificationService: NotificationService) {
 
     @Transactional
     fun createLoan(request: CreateLoanRequest): LoanResponse {
@@ -51,6 +54,13 @@ class LoanService(private val loanRepository: LoanRepository, private val borrow
         }
         loan.status = LoanStatus.APPROVED
         val updatedLoan = loanRepository.save(loan)
+
+        notificationService.sendLoanApprovedEmail(
+            to = borrowerService.getBorrowerEntityById(loan.borrowerId).email,
+            subject = "Loan Approved",
+            body = "Your loan with ID ${loan.id} has been approved."
+        )
+
         return updatedLoan.toResponse()
     }
 
