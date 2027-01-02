@@ -19,7 +19,6 @@ class LoanService(private val loanRepository: LoanRepository) {
     @Transactional
     fun createLoan(request: CreateLoanRequest): LoanResponse {
         if (checkUnclosedLoans(request.borrowerId)) {
-            //@TODO: Add a custom exception for unclosed loans
             throw InvalidLoanStateException(request.borrowerId, "There are unclosed loans", LoanStatus.PENDING.name)
         }
         val savedLoan = loanRepository.save(request.toEntity().apply {

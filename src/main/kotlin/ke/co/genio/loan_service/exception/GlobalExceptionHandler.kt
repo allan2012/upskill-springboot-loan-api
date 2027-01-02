@@ -103,4 +103,13 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
             message = ex.message
         ))
     }
+
+    @ExceptionHandler(DuplicateTransactionException::class)
+    fun handleDuplicateTransactionException(ex: DuplicateTransactionException): ResponseEntity<ErrorResponse> {
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ErrorResponse(
+            status = HttpStatus.CONFLICT.value(),
+            message = ex.message
+        ))
+    }
 }

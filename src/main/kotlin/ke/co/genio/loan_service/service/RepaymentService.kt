@@ -6,6 +6,7 @@ import ke.co.genio.loan_service.dto.RepaymentResponse
 import ke.co.genio.loan_service.entity.Loan
 import ke.co.genio.loan_service.entity.LoanStatus
 import ke.co.genio.loan_service.entity.Repayment
+import ke.co.genio.loan_service.exception.DuplicateTransactionException
 import ke.co.genio.loan_service.exception.InvalidLoanStateException
 import ke.co.genio.loan_service.exception.LoanNotFoundException
 import ke.co.genio.loan_service.exception.RepaymentExceedsOutstandingBalanceException
@@ -54,6 +55,15 @@ class RepaymentService(private val repaymentRepository: RepaymentRepository, pri
     }
 
     private fun validateRepayment(loan: Loan, request: RepaymentRequest) {
+
+        request.transactionId?.let { transactionId ->
+            val existingRepayment = repaymentRepository.findByChannelAndTransactionId(request.channel, transactionId)
+
+            if(existingRepayment != null) {
+                throw DuplicateTransactionException(transactionId, request.channel.name)
+            }
+        }
+
         if(loan.status != LoanStatus.APPROVED) {
             throw InvalidLoanStateException(request.loanId, loan.status.name, "REPAYMENT")
         }

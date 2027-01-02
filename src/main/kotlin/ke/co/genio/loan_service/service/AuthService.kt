@@ -22,7 +22,7 @@ import java.util.Date
 class AuthService(
     private val userService: UserService,
     private val userScopeRepository: UserScopeRepository,
-    private val refreshJwtDecoder: JwtDecoder
+    @Qualifier("refreshJwtDecoder") private val refreshJwtDecoder: JwtDecoder
 ) {
 
     private val expiresInSeconds: Long = 3600
@@ -88,8 +88,7 @@ class AuthService(
         return user
     }
 
-    @Qualifier("refreshJwtDecoder")
-    fun refreshToken(refreshToken: String): LoginResponse? {
+    fun refreshToken(refreshToken: String): LoginResponse {
 
         val jwt = try {
             refreshJwtDecoder.decode(refreshToken)
@@ -111,7 +110,7 @@ class AuthService(
         )
     }
 
-    fun loginUser(email: String, password: String): LoginResponse? {
+    fun loginUser(email: String, password: String): LoginResponse {
         val user = verifyCredentials(email, password)
         val accessToken = generateTokenForUser(user)
         val refreshToken = generateRefreshTokenForUser(user)
