@@ -14,10 +14,15 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
-class LoanService(private val loanRepository: LoanRepository) {
+class LoanService(private val loanRepository: LoanRepository, private val borrowerService: BorrowerService) {
 
     @Transactional
     fun createLoan(request: CreateLoanRequest): LoanResponse {
+
+        if(!borrowerService.checkBorrowerExists(request.borrowerId)) {
+            throw InvalidLoanStateException(request.borrowerId, "Borrower does not exist", LoanStatus.PENDING.name)
+        }
+
         if (checkUnclosedLoans(request.borrowerId)) {
             throw InvalidLoanStateException(request.borrowerId, "There are unclosed loans", LoanStatus.PENDING.name)
         }

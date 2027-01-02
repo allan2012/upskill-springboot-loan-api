@@ -2,6 +2,7 @@ package ke.co.genio.loan_service.exception
 
 import ke.co.genio.loan_service.dto.ErrorResponse
 import org.slf4j.LoggerFactory
+import org.springframework.dao.OptimisticLockingFailureException
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
@@ -111,5 +112,16 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
             status = HttpStatus.CONFLICT.value(),
             message = ex.message
         ))
+    }
+
+    @ExceptionHandler(OptimisticLockingFailureException::class)
+    fun handleOptimisticLockingException(ex: OptimisticLockingFailureException): ResponseEntity<ErrorResponse> {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(
+                ErrorResponse(
+                    status = HttpStatus.CONFLICT.value(),
+                    message = "Loan was modified by another request. Please retry."
+                )
+            )
     }
 }
